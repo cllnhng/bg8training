@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>boba guys — study mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --milk:#F4EBD9;
+    --milk-2:#EFE2CB;
+    --card:#FFFBF3;
+    --tea:#33241A;          /* warm near-black text */
+    --tea-soft:#7A6350;
+    --sugar:#B0703A;        /* brown sugar amber — Shaken */
+    --sugar-deep:#8A5326;
+    --taro:#9377C0;         /* Pour-over */
+    --matcha:#7E9A54;       /* Layered / correct */
+    --rose:#D98BA0;         /* decaf / no-caf accent */
+    --wrong:#CC5B4E;
+    --line:#E4D6BE;
+    --shadow:rgba(74,48,25,.14);
+    --display:"Fredoka", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    --body:"Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #FBF3E4 0%, transparent 55%),
+      radial-gradient(900px 500px at 95% 0%, #F6ECDA 0%, transparent 50%),
+      var(--milk);
+    color:var(--tea);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:22px 18px 80px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .cup{flex:0 0 auto}
+  .titles h1{
+    font-family:var(--display);font-weight:600;font-size:1.7rem;
+    letter-spacing:-.01em;margin:0;line-height:1.05;text-transform:lowercase;
+  }
+  .titles p{margin:2px 0 0;color:var(--tea-soft);font-size:.9rem}
+  .mastered-num{color:var(--sugar-deep);font-weight:700}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:6px;background:var(--milk-2);padding:5px;border-radius:16px;margin-bottom:14px}
+  .tabs button{
+    flex:1;border:0;background:transparent;font-family:var(--body);font-weight:700;
+    font-size:.92rem;color:var(--tea-soft);padding:9px 6px;border-radius:12px;cursor:pointer;
+    transition:.18s;
+  }
+  .tabs button.on{background:var(--card);color:var(--tea);box-shadow:0 2px 6px var(--shadow)}
+  .tabs button .cnt{font-weight:600;opacity:.6;font-size:.82em}
+
+  /* ---------- filter bar ---------- */
+  .bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:16px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--card);color:var(--tea-soft);
+    font-family:var(--body);font-weight:600;font-size:.8rem;padding:5px 11px;border-radius:999px;
+    cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .chip.on{background:var(--tea);border-color:var(--tea);color:#FBF3E4}
+  .chip.caf.on{background:var(--sugar);border-color:var(--sugar)}
+  .spacer{flex:1}
+  .ghost{
+    border:0;background:none;color:var(--tea-soft);font-family:var(--body);font-weight:700;
+    font-size:.82rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px;
+  }
+
+  /* ---------- flashcard ---------- */
+  .stage{perspective:1400px;margin-bottom:14px}
+  .flip{
+    position:relative;width:100%;min-height:340px;cursor:pointer;
+    transition:transform .5s cubic-bezier(.4,.15,.25,1);transform-style:preserve-3d;
+  }
+  .flip.flipped{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+    box-shadow:0 10px 30px var(--shadow);padding:26px 24px;display:flex;flex-direction:column;
+  }
+  .back{transform:rotateY(180deg)}
+  .catrow{display:flex;align-items:center;gap:8px;margin-bottom:auto}
+  .badge{
+    font-family:var(--body);font-weight:700;font-size:.72rem;letter-spacing:.04em;
+    text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff;
+  }
+  .front .name{
+    font-family:var(--display);font-weight:600;font-size:2.05rem;line-height:1.08;
+    letter-spacing:-.015em;margin:auto 0;
+  }
+  .hint{color:var(--tea-soft);font-size:.82rem;text-align:center;margin-top:auto}
+  .hint kbd{font-family:var(--body);background:var(--milk-2);border-radius:6px;padding:1px 6px;font-weight:700;font-size:.9em}
+
+  .back .name{font-family:var(--display);font-weight:600;font-size:1.5rem;margin:0 0 14px;letter-spacing:-.01em}
+  .specs{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+  .spec{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .spec .k{flex:0 0 96px;color:var(--tea-soft);font-weight:700;font-size:.74rem;text-transform:uppercase;letter-spacing:.03em}
+  .spec .v{font-weight:600;font-size:1rem}
+  .buildtag{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .notes{margin-top:12px;color:var(--tea);font-size:.92rem;font-style:italic;line-height:1.45}
+  .kidtag{display:inline-block;margin-top:10px;font-size:.72rem;font-weight:700;color:var(--matcha);
+    background:#EEF2E3;border-radius:999px;padding:3px 9px}
+
+  /* flashcard controls */
+  .fc-ctrl{display:flex;gap:10px;align-items:center}
+  .nav{
+    flex:0 0 auto;width:46px;height:46px;border-radius:14px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--tea);font-size:1.2rem;cursor:pointer;box-shadow:0 2px 5px var(--shadow);
+  }
+  .nav:hover{background:var(--milk-2)}
+  .know{flex:1;border:0;border-radius:14px;padding:13px;font-family:var(--body);font-weight:700;
+    font-size:.95rem;cursor:pointer;box-shadow:0 3px 8px var(--shadow);transition:.15s}
+  .know.got{background:var(--matcha);color:#fff}
+  .know.miss{background:var(--card);color:var(--wrong);border:1.5px solid var(--wrong)}
+  .know:active{transform:translateY(1px)}
+  .counter{text-align:center;color:var(--tea-soft);font-size:.82rem;margin-top:12px;font-weight:600}
+
+  /* ---------- quiz ---------- */
+  .qcard{background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+    box-shadow:0 10px 30px var(--shadow);padding:24px 22px;min-height:340px;display:flex;flex-direction:column}
+  .qtype{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--sugar-deep);margin-bottom:6px}
+  .qtext{font-family:var(--display);font-weight:500;font-size:1.45rem;line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}
+  .qtext b{font-weight:600;color:var(--sugar-deep)}
+  .opts{display:flex;flex-direction:column;gap:9px;margin-top:auto}
+  .opt{
+    text-align:left;border:1.5px solid var(--line);background:var(--milk);border-radius:14px;
+    padding:13px 15px;font-family:var(--body);font-weight:600;font-size:1rem;color:var(--tea);
+    cursor:pointer;transition:.13s;display:flex;align-items:center;gap:10px;
+  }
+  .opt .num{width:22px;height:22px;border-radius:7px;background:var(--milk-2);display:grid;place-items:center;
+    font-size:.78rem;font-weight:700;color:var(--tea-soft);flex:0 0 auto}
+  .opt:hover:not(:disabled){border-color:var(--sugar);background:#FDF6EA}
+  .opt.correct{background:#EEF3E2;border-color:var(--matcha);color:var(--tea)}
+  .opt.correct .num{background:var(--matcha);color:#fff}
+  .opt.wrong{background:#FBE9E6;border-color:var(--wrong);color:var(--wrong)}
+  .opt.wrong .num{background:var(--wrong);color:#fff}
+  .opt:disabled{cursor:default}
+  .qfoot{display:flex;align-items:center;gap:12px;margin-top:16px;min-height:24px}
+  .verdict{font-weight:700;font-size:.95rem}
+  .verdict.good{color:var(--matcha)}
+  .verdict.bad{color:var(--wrong)}
+  .next{margin-left:auto;border:0;background:var(--tea);color:#FBF3E4;font-family:var(--body);
+    font-weight:700;font-size:.9rem;padding:9px 18px;border-radius:12px;cursor:pointer}
+  .score{text-align:center;color:var(--tea-soft);font-size:.82rem;margin-top:12px;font-weight:600}
+
+  /* ---------- empty / done states ---------- */
+  .empty{background:var(--card);border:1.5px dashed var(--line);border-radius:22px;padding:40px 26px;
+    text-align:center;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .empty h3{font-family:var(--display);font-weight:600;font-size:1.4rem;margin:0}
+  .empty p{color:var(--tea-soft);margin:0}
+
+  footer{text-align:center;color:var(--tea-soft);font-size:.76rem;margin-top:26px;line-height:1.6}
+
+  @media (max-width:480px){
+    .wrap{padding:16px 13px 70px}
+    .front .name{font-size:1.7rem}
+    .titles h1{font-size:1.45rem}
+    .spec .k{flex-basis:82px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .flip{transition:none}
+    *{scroll-behavior:auto}
+  }
+  :focus-visible{outline:3px solid var(--sugar);outline-offset:2px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="cup" aria-hidden="true">
+      <svg width="62" height="72" viewBox="0 0 62 72">
+        <defs><clipPath id="cupclip"><path d="M12 20 L50 20 L46 66 Q45 70 41 70 L21 70 Q17 70 16 66 Z"/></clipPath></defs>
+        <rect x="0" y="0" width="62" height="72" fill="none"/>
+        <!-- tea fill -->
+        <g clip-path="url(#cupclip)">
+          <rect x="0" width="62" height="52" y="18" fill="#F0E4CE"/>
+          <rect id="teaFill" x="0" width="62" height="52" y="70" fill="#B0703A"/>
+          <g id="pearls" fill="#3A2718"></g>
+        </g>
+        <!-- cup outline -->
+        <path d="M12 20 L50 20 L46 66 Q45 70 41 70 L21 70 Q17 70 16 66 Z" fill="none" stroke="#33241A" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- lid + straw -->
+        <rect x="9" y="14" width="44" height="7" rx="3" fill="#33241A"/>
+        <rect x="34" y="2" width="6" height="24" rx="3" fill="#D98BA0" transform="rotate(9 37 14)"/>
+      </svg>
+    </div>
+    <div class="titles">
+      <h1>boba guys — study mode</h1>
+      <p><span class="mastered-num" id="mNum">0</span> of 31 drinks locked in · <span id="catCount">6 sections</span></p>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button id="tab-cards" class="on" role="tab">flashcards</button>
+    <button id="tab-quiz" role="tab">quiz me</button>
+    <button id="tab-review" role="tab">review <span class="cnt" id="revCnt"></span></button>
+  </div>
+
+  <div class="bar" id="filterBar">
+    <button class="chip on" data-cat="all">all</button>
+    <button class="chip" data-cat="Build Your Own">build your own</button>
+    <button class="chip" data-cat="Specialty">specialty</button>
+    <button class="chip" data-cat="Matcha & Hojicha">matcha & hojicha</button>
+    <button class="chip" data-cat="Coffee">coffee</button>
+    <button class="chip" data-cat="Fruit Fresca">fruit fresca</button>
+    <button class="chip" data-cat="Summer Seasonal">summer seasonal</button>
+    <button class="chip caf" id="cafChip" data-caf="1">☕ caffeinated only</button>
+    <span class="spacer"></span>
+    <button class="ghost" id="shuffleBtn">🔀 shuffle</button>
+    <button class="ghost" id="resetBtn">reset progress</button>
+  </div>
+
+  <div id="view"></div>
+
+  <footer>
+    color key —
+    <span style="color:var(--sugar);font-weight:700">shaken</span> ·
+    <span style="color:var(--taro);font-weight:700">pour-over</span> ·
+    <span style="color:var(--matcha);font-weight:700">layered</span><br>
+    progress saves on this device when you open the file directly. built for bg8 training 🧋
+  </footer>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const MENU = [
+  // Build Your Own
+  {cat:"Build Your Own", name:"Classic Black Milk Tea", build:"Shaken", milk:"Any", sweet:"0%–100%", caf:true,  kid:false, notes:'The popular one — just call it "black milk tea."'},
+  {cat:"Build Your Own", name:"Jasmine Green Milk Tea", build:"Shaken", milk:"Any", sweet:"0%–100%", caf:true,  kid:false, notes:'Popular — the "floral green milk tea."'},
+  {cat:"Build Your Own", name:"Rose Black Milk Tea",    build:"Shaken", milk:"Any", sweet:"0%–100%", caf:true,  kid:false, notes:'Black milk tea with rose.'},
+  {cat:"Build Your Own", name:"Oolong Milk Tea",        build:"Shaken", milk:"Any", sweet:"0%–100%", caf:true,  kid:false, notes:'Floral, lighter milk tea.'},
+  {cat:"Build Your Own", name:"Decaf Black Milk Tea",   build:"Shaken", milk:"Any", sweet:"0%–100%", caf:false, kid:false, notes:'Same as the classic black but no caffeine — good for caffeine-sensitive guests.'},
+  {cat:"Build Your Own", name:"Hibiscus Mint Milk Tea", build:"Shaken", milk:"No milk", sweet:"0%–100%", caf:false, kid:false, notes:'Non-caffeinated, slightly sour, no milk.'},
+  // Specialty
+  {cat:"Specialty", name:"Korean Banana Milk", build:"Pour-over", milk:"Oat", sweet:"Preset", caf:false, kid:true,  notes:'Banana bread in a drink.'},
+  {cat:"Specialty", name:"Horchata",           build:"Pour-over", milk:"Rice + Almond", sweet:"Preset", caf:false, kid:true,  notes:'Cinnamon Toast Crunch milk.'},
+  {cat:"Specialty", name:"Thai Tea",           build:"Shaken", milk:"Dairy", sweet:"Preset", caf:true,  kid:false, notes:'Classic Thai tea — has half & half and condensed milk.'},
+  {cat:"Specialty", name:"Strawberry Fields",  build:"Layered", milk:"Any", sweet:"Less or More", caf:false, kid:true,  notes:'Strawberry milk.'},
+  {cat:"Specialty", name:"Ube Latte",          build:"Layered", milk:"Coconut", sweet:"Less or More", caf:false, kid:true,  notes:'Like a taro milk tea but with coconut.'},
+  {cat:"Specialty", name:"Hong Kong Milk Tea", build:"Pour-over", milk:"Dairy", sweet:"Preset", caf:true,  kid:false, notes:'Creamier black milk tea with condensed milk.'},
+  // Matcha & Hojicha
+  {cat:"Matcha & Hojicha", name:"Matcha Latte",            build:"Layered", milk:"Any", sweet:"0%–100%", caf:true, kid:false, notes:'Matcha sweetened with ¼ honey & syrup.'},
+  {cat:"Matcha & Hojicha", name:"Strawberry Matcha Latte", build:"Layered", milk:"Any", sweet:"Less or More", caf:true, kid:false, notes:'Our most popular drink!'},
+  {cat:"Matcha & Hojicha", name:"Black Sugar Hojicha",     build:"Layered", milk:"Any", sweet:"Less or More", caf:true, kid:false, notes:'Roasted, nutty version of matcha.'},
+  // Coffee
+  {cat:"Coffee", name:"Espresso Milk Tea", build:"Shaken", milk:"Any", sweet:"0%–100%", caf:true, kid:false, notes:'Black milk tea + a double espresso shot.'},
+  {cat:"Coffee", name:"Dirty Horchata",    build:"Pour-over", milk:"Rice + Almond", sweet:"Preset", caf:true, kid:false, notes:'Regular horchata + a double espresso shot.'},
+  {cat:"Coffee", name:"Dirty Banana Milk", build:"Pour-over", milk:"Oat", sweet:"Preset", caf:true, kid:false, notes:'Regular banana milk + a double espresso shot.'},
+  {cat:"Coffee", name:"Cafe Latte",        build:"Pour-over", milk:"Any", sweet:"0%–100%", caf:true, kid:false, notes:'Milk + a double espresso shot.'},
+  {cat:"Coffee", name:"Asian Americano",   build:"Shaken", milk:"Any", sweet:"0%–100%", caf:true, kid:false, notes:'Double espresso shot sweetened with black sugar — can add milk.'},
+  // Fruit Fresca
+  {cat:"Fruit Fresca", name:"Strawberry Jasmine", build:"Pour-over", milk:"No milk", sweet:"Less or More", caf:true, kid:false, notes:'Strawberry green tea.'},
+  {cat:"Fruit Fresca", name:"Lychee Oolong",      build:"Pour-over", milk:"No milk", sweet:"Less or More", caf:true, kid:false, notes:'Lychee with oolong tea.'},
+  {cat:"Fruit Fresca", name:"Berry Hibiscus",     build:"Layered", milk:"No milk", sweet:"Less or More", caf:false, kid:true, notes:'Strawberry with hibiscus tea.'},
+  // Summer Seasonal
+  {cat:"Summer Seasonal", name:"Malda Matcha Latte",    build:"Layered", milk:"Any", sweet:"Less or More", caf:true, kid:false, notes:'Mango with matcha.'},
+  {cat:"Summer Seasonal", name:"Malda Fresca",          build:"Pour-over", milk:"No milk", sweet:"Less or More", caf:true, kid:false, notes:'Mango green tea.'},
+  {cat:"Summer Seasonal", name:"Calvillo Matcha Latte", build:"Layered", milk:"Any", sweet:"Less or More", caf:true, kid:false, notes:'Guava with matcha.'},
+  {cat:"Summer Seasonal", name:"Tampa Fresca",          build:"Layered", milk:"No milk", sweet:"Less or More", caf:false, kid:true, notes:'Guava with hibiscus tea.'},
+  {cat:"Summer Seasonal", name:"Tengarra Matcha Cloud", build:"Layered", milk:"Dairy (cloud foam)", sweet:"Preset", caf:true, kid:false, notes:'Pandan (Asian vanilla) with matcha + cloud foam.'},
+  {cat:"Summer Seasonal", name:"Tengarra Coffee Cloud", build:"Layered", milk:"Dairy (cloud foam)", sweet:"Preset", caf:true, kid:false, notes:'Pandan (Asian vanilla) with espresso + cloud foam.'},
+  {cat:"Summer Seasonal", name:"Hualin Tea Fresca",     build:"Shaken", milk:"No milk", sweet:"0%–100%", caf:true, kid:false, notes:'Rose + chrysanthemum tea, very light and floral.'},
+  {cat:"Summer Seasonal", name:"Hangzhou Flower",       build:"Layered", milk:"Dairy (cloud foam)", sweet:"Preset", caf:true, kid:false, notes:'Osmanthus with oolong, floral.'},
+];
+
+const CATS = ["Build Your Own","Specialty","Matcha & Hojicha","Coffee","Fruit Fresca","Summer Seasonal"];
+const BUILD_COLOR = {"Shaken":"var(--sugar)","Pour-over":"var(--taro)","Layered":"var(--matcha)"};
+const CAT_COLOR = {
+  "Build Your Own":"#B0703A","Specialty":"#C77B94","Matcha & Hojicha":"#7E9A54",
+  "Coffee":"#7A5233","Fruit Fresca":"#D07A54","Summer Seasonal":"#5E8FA3"
+};
+
+/* ---------------- state + persistence ---------------- */
+const KEY="bg8-study-v1";
+let store={mastered:[],wrong:[]};
+try{const s=localStorage.getItem(KEY);if(s)store=JSON.parse(s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+const isMastered=n=>store.mastered.includes(n);
+const isWrong=n=>store.wrong.includes(n);
+function markMastered(n){if(!store.mastered.includes(n))store.mastered.push(n);store.wrong=store.wrong.filter(x=>x!==n);save();}
+function markWrong(n){if(!store.wrong.includes(n))store.wrong.push(n);store.mastered=store.mastered.filter(x=>x!==n);save();}
+
+let mode="cards";            // cards | quiz | review
+let filterCat="all";
+let filterCaf=false;
+let order=[];                // current working deck (names)
+let idx=0;
+let flipped=false;
+let quiz=null;               // active quiz question
+let quizScore={right:0,total:0};
+
+/* ---------------- deck building ---------------- */
+function baseDeck(){
+  let d=MENU.slice();
+  if(mode==="review") d=d.filter(x=>isWrong(x.name));
+  if(filterCat!=="all") d=d.filter(x=>x.cat===filterCat);
+  if(filterCaf) d=d.filter(x=>x.caf);
+  return d;
+}
+function rebuild(shuffle){
+  let d=baseDeck();
+  order=d.map(x=>x.name);
+  if(shuffle) order=shuffleArr(order);
+  idx=0;flipped=false;quiz=null;
+}
+function shuffleArr(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const byName=n=>MENU.find(x=>x.name===n);
+
+/* ---------------- rendering ---------------- */
+const view=document.getElementById("view");
+
+function render(){
+  document.getElementById("mNum").textContent=store.mastered.length;
+  const rc=store.wrong.length;
+  document.getElementById("revCnt").textContent=rc?`(${rc})`:"";
+  updateCup();
+  if(mode==="cards")   renderCards();
+  if(mode==="quiz")    renderQuiz();
+  if(mode==="review")  renderCards(true);
+}
+
+function emptyState(title,msg){
+  view.innerHTML=`<div class="empty"><div style="font-size:2rem">🧋</div><h3>${title}</h3><p>${msg}</p></div>`;
+}
+
+function renderCards(review){
+  if(order.length===0){
+    if(review) return emptyState("nothing to review — nice.","miss a quiz question or tap “still learning” on a card and it lands here.");
+    return emptyState("no drinks match","loosen the filters up top to see cards.");
+  }
+  const d=byName(order[idx]);
+  const bc=BUILD_COLOR[d.build];
+  view.innerHTML=`
+    <div class="stage">
+      <div class="flip ${flipped?'flipped':''}" id="flip" tabindex="0" role="button" aria-label="flashcard, tap to flip">
+        <div class="face front">
+          <div class="catrow">
+            <span class="badge" style="background:${CAT_COLOR[d.cat]}">${d.cat}</span>
+            ${isMastered(d.name)?'<span class="badge" style="background:var(--matcha)">✓ got it</span>':''}
+          </div>
+          <div class="name">${d.name}</div>
+          <div class="hint">tap card or hit <kbd>space</kbd> to see how it's built</div>
+        </div>
+        <div class="face back">
+          <div class="name">${d.name}</div>
+          <div class="specs">
+            <div class="spec"><span class="k">Build</span><span class="v buildtag"><span class="dot" style="background:${bc}"></span>${d.build}</span></div>
+            <div class="spec"><span class="k">Milk</span><span class="v">${d.milk}</span></div>
+            <div class="spec"><span class="k">Sweetness</span><span class="v">${d.sweet}</span></div>
+            <div class="spec"><span class="k">Caffeine</span><span class="v">${d.caf?'Yes ☕':'No — caffeine-free'}</span></div>
+          </div>
+          <div class="notes">${d.notes}</div>
+          ${d.kid?'<div><span class="kidtag">kid friendly</span></div>':''}
+        </div>
+      </div>
+    </div>
+    <div class="fc-ctrl">
+      <button class="nav" id="prev" aria-label="previous">‹</button>
+      <button class="know miss" id="btnMiss">still learning</button>
+      <button class="know got" id="btnGot">got it ✓</button>
+      <button class="nav" id="next" aria-label="next">›</button>
+    </div>
+    <div class="counter">${idx+1} / ${order.length}${review?' · review pile':''}</div>
+  `;
+  document.getElementById("flip").onclick=()=>{flipped=!flipped;document.getElementById("flip").classList.toggle("flipped");};
+  document.getElementById("prev").onclick=e=>{e.stopPropagation();step(-1);};
+  document.getElementById("next").onclick=e=>{e.stopPropagation();step(1);};
+  document.getElementById("btnGot").onclick=e=>{e.stopPropagation();markMastered(d.name);step(1);};
+  document.getElementById("btnMiss").onclick=e=>{e.stopPropagation();markWrong(d.name);step(1);};
+}
+
+function step(dir){
+  if(order.length===0)return;
+  if(mode==="review"){order=order.filter(n=>isWrong(n));if(order.length===0){render();return;}}
+  idx=(idx+dir+order.length)%order.length;flipped=false;render();
+}
+
+/* ---------------- quiz ---------------- */
+const QTYPES=["build","milk","caf","cat","reverse"];
+function makeQuiz(){
+  const pool=baseDeck();
+  if(pool.length===0){quiz=null;return;}
+  const d=pool[Math.floor(Math.random()*pool.length)];
+  let type=QTYPES[Math.floor(Math.random()*QTYPES.length)];
+  // caf-only filter makes the caffeine question pointless
+  if(filterCaf && type==="caf") type="build";
+  let q,correct,opts;
+  if(type==="build"){
+    q=`how is <b>${d.name}</b> built?`;correct=d.build;
+    opts=distinct(["Shaken","Pour-over","Layered"],correct);
+  }else if(type==="milk"){
+    q=`what milk does <b>${d.name}</b> use?`;correct=d.milk;
+    opts=distinct(uniq(MENU.map(x=>x.milk)),correct);
+  }else if(type==="caf"){
+    q=`is <b>${d.name}</b> caffeinated?`;correct=d.caf?"Yes":"No";opts=["Yes","No"];
+  }else if(type==="cat"){
+    q=`which section is <b>${d.name}</b> on?`;correct=d.cat;
+    opts=distinct(CATS,correct);
+  }else{ // reverse: description -> drink
+    q=`which drink is this? <b>“${d.notes}”</b>`;correct=d.name;
+    opts=distinct(uniq(MENU.map(x=>x.name)),correct);
+  }
+  quiz={name:d.name,q,correct,opts:shuffleArr(opts),answered:false,type};
+}
+function uniq(a){return [...new Set(a)];}
+function distinct(all,correct){
+  let others=shuffleArr(all.filter(x=>x!==correct)).slice(0,3);
+  return shuffleArr([correct,...others]);
+}
+
+function renderQuiz(){
+  if(!quiz) makeQuiz();
+  if(!quiz){return emptyState("no drinks match","loosen the filters to start a quiz.");}
+  const labels=["1","2","3","4"];
+  view.innerHTML=`
+    <div class="qcard">
+      <div class="qtype">${quizLabel(quiz.type)}</div>
+      <p class="qtext">${quiz.q}</p>
+      <div class="opts" id="opts">
+        ${quiz.opts.map((o,i)=>`<button class="opt" data-o="${o.replace(/"/g,'&quot;')}"><span class="num">${labels[i]}</span>${o}</button>`).join("")}
+      </div>
+      <div class="qfoot" id="qfoot"></div>
+    </div>
+    <div class="score">score this run — ${quizScore.right}/${quizScore.total}</div>
+  `;
+  const optsEl=[...document.querySelectorAll(".opt")];
+  optsEl.forEach(b=>b.onclick=()=>answer(b.dataset.o,optsEl));
+}
+function quizLabel(t){return {build:"build technique",milk:"milk",caf:"caffeine",cat:"menu section",reverse:"name that drink"}[t];}
+
+function answer(choice,optsEl){
+  if(quiz.answered)return;
+  quiz.answered=true;
+  const ok=choice===quiz.correct;
+  quizScore.total++;if(ok)quizScore.right++;
+  optsEl.forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.o===quiz.correct)b.classList.add("correct");
+    else if(b.dataset.o===choice)b.classList.add("wrong");
+  });
+  if(!ok) markWrong(quiz.name);
+  const foot=document.getElementById("qfoot");
+  foot.innerHTML=`<span class="verdict ${ok?'good':'bad'}">${ok?'correct 🎉':'that one goes to review'}</span>
+    <button class="next" id="nextQ">next →</button>`;
+  document.getElementById("nextQ").onclick=nextQuiz;
+  document.getElementById("revCnt").textContent=store.wrong.length?`(${store.wrong.length})`:"";
+}
+function nextQuiz(){quiz=null;makeQuiz();renderQuiz();}
+
+/* ---------------- signature cup ---------------- */
+function updateCup(){
+  const frac=store.mastered.length/MENU.length;
+  const top=70-52*frac;                 // fill rect y
+  document.getElementById("teaFill").setAttribute("y",top);
+  const g=document.getElementById("pearls");
+  const n=Math.round(frac*7);
+  let s="";const xs=[20,28,36,44,24,32,40];
+  for(let i=0;i<n;i++){s+=`<circle cx="${xs[i]}" cy="${64-((i%2)*5)}" r="3"/>`;}
+  g.innerHTML=s;
+}
+
+/* ---------------- tabs + filters ---------------- */
+function setMode(m){
+  mode=m;
+  document.getElementById("tab-cards").classList.toggle("on",m==="cards");
+  document.getElementById("tab-quiz").classList.toggle("on",m==="quiz");
+  document.getElementById("tab-review").classList.toggle("on",m==="review");
+  quizScore={right:0,total:0};
+  rebuild(false);render();
+}
+document.getElementById("tab-cards").onclick=()=>setMode("cards");
+document.getElementById("tab-quiz").onclick=()=>setMode("quiz");
+document.getElementById("tab-review").onclick=()=>setMode("review");
+
+document.getElementById("filterBar").addEventListener("click",e=>{
+  const c=e.target.closest(".chip");if(!c)return;
+  if(c.dataset.caf){filterCaf=!filterCaf;c.classList.toggle("on",filterCaf);}
+  else{
+    filterCat=c.dataset.cat;
+    document.querySelectorAll(".chip[data-cat]").forEach(x=>x.classList.toggle("on",x===c));
+  }
+  rebuild(false);render();
+});
+document.getElementById("shuffleBtn").onclick=()=>{rebuild(true);render();};
+document.getElementById("resetBtn").onclick=()=>{
+  if(confirm("reset all progress on this device? (mastered + review pile)")){
+    store={mastered:[],wrong:[]};save();quizScore={right:0,total:0};rebuild(false);render();
+  }
+};
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener("keydown",e=>{
+  if(mode==="quiz"){
+    if(!quiz)return;
+    if(["1","2","3","4"].includes(e.key)){
+      const i=+e.key-1;const b=document.querySelectorAll(".opt")[i];if(b&&!quiz.answered)b.click();
+    }
+    if((e.key==="Enter"||e.key===" ")&&quiz.answered){e.preventDefault();nextQuiz();}
+    return;
+  }
+  if(e.key===" "){e.preventDefault();flipped=!flipped;const f=document.getElementById("flip");if(f)f.classList.toggle("flipped");}
+  if(e.key==="ArrowRight")step(1);
+  if(e.key==="ArrowLeft")step(-1);
+  if(e.key.toLowerCase()==="g"){const d=byName(order[idx]);if(d){markMastered(d.name);step(1);}}
+});
+
+/* ---------------- go ---------------- */
+rebuild(false);render();
+</script>
+</body>
+</html>
